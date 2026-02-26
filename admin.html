@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0f;--card:#1a1a2e;--surface:#13131e;
+    --accent:#e8c547;--text:#f0ede6;--muted:#6b6880;
+    --border:#2a2a42;--danger:#ff4757;--green:#2ed573;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+  /* ── Lock screen ── */
+  #lockScreen{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+  #lockScreen.gone{display:none;}
+  .lock-box{background:var(--card);border:1px solid var(--border);border-top:3px solid var(--accent);padding:2.5rem 2rem;max-width:340px;width:100%;text-align:center;}
+  .lock-icon{font-size:3rem;margin-bottom:1rem;}
+  .lock-box h2{font-size:1.5rem;font-weight:900;margin-bottom:.4rem;}
+  .lock-box p{color:var(--muted);font-size:.88rem;margin-bottom:1.5rem;}
+  .lock-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Tajawal',sans-serif;font-size:1.4rem;padding:.7rem;text-align:center;outline:none;letter-spacing:.3em;transition:border-color .2s;margin-bottom:.3rem;}
+  .lock-input:focus{border-color:var(--accent);}
+  .lock-err{font-size:.8rem;color:var(--danger);min-height:1.2rem;margin-bottom:.8rem;}
+  .lock-btn{width:100%;background:var(--accent);color:#0a0a0f;border:none;font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:700;padding:.85rem;cursor:pointer;clip-path:polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);}
+  .lock-btn:hover{opacity:.9;}
+
+  /* ── Main ── */
+  header{padding:1.8rem 2rem 1.5rem;text-align:center;border-bottom:1px solid var(--border);position:relative;}
+  header::after{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:100px;height:2px;background:var(--accent);}
+  h1{font-size:clamp(1.4rem,4vw,2.4rem);font-weight:900;background:linear-gradient(135deg,var(--text) 0%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+  .status-bar{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:.75rem 1.5rem;background:var(--card);border:1px solid var(--border);margin:1.3rem auto;max-width:520px;font-size:.86rem;color:var(--muted);transition:all .3s;}
+  .status-bar.success{color:var(--green);border-color:rgba(46,213,115,.3);}
+  .status-bar.error{color:var(--danger);border-color:rgba(255,71,87,.3);}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;animation:blink 1.2s infinite;}
+  .status-bar.success .dot{background:var(--green);animation:none;}
+  .status-bar.error .dot{background:var(--danger);animation:none;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .container{max-width:1000px;margin:0 auto;padding:0 1.4rem 3rem;}
+
+  .tabs-wrap{margin-bottom:1.2rem;}
+  .tabs-label{font-size:.64rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:.5rem;}
+  .tabs{display:flex;gap:.4rem;flex-wrap:wrap;}
+  .tab{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:.34rem .78rem;font-family:'Tajawal',sans-serif;font-size:.76rem;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:.3rem;}
+  .tab:hover{border-color:var(--accent);color:var(--accent);}
+  .tab.active{background:var(--accent);color:#0a0a0f;border-color:var(--accent);font-weight:700;}
+  .tab .cnt{background:rgba(0,0,0,.2);border-radius:20px;padding:.03rem .34rem;font-size:.67rem;}
+
+  /* Players table */
+  .players-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .players-table th{text-align:right;padding:.5rem .6rem;font-size:.62rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap;}
+  .players-table td{padding:.5rem .6rem;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text);vertical-align:middle;}
+  .players-table tr:hover td{background:rgba(255,255,255,.02);}
+  .player-name{font-weight:700;font-size:.9rem;}
+  .player-city{font-size:.75rem;color:var(--accent);}
+  .player-coords{font-size:.68rem;color:var(--muted);}
+  .score-badge{display:inline-block;background:rgba(232,197,71,.12);border:1px solid rgba(232,197,71,.25);color:var(--accent);font-weight:700;padding:.1rem .4rem;font-size:.78rem;border-radius:3px;}
+  .score-badge.green{background:rgba(0,255,100,.08);border-color:rgba(0,255,100,.2);color:#00ff64;}
+  .score-badge.purple{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.25);color:#a855f7;}
+  .score-badge.yellow{background:rgba(250,204,21,.1);border-color:rgba(250,204,21,.25);color:#facc15;}
+  .map-link{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.18rem .45rem;font-size:.68rem;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .15s;}
+  .map-link:hover{border-color:var(--accent);color:var(--accent);}
+
+  .stats{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap;}
+  .stat-chip{background:var(--card);border:1px solid var(--border);padding:.38rem .82rem;font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.3rem;}
+  .stat-chip strong{color:var(--accent);}
+
+  .controls{display:flex;gap:.45rem;margin-bottom:1rem;flex-wrap:wrap;}
+  .btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.34rem .78rem;font-family:'Tajawal',sans-serif;font-size:.75rem;cursor:pointer;transition:all .18s;}
+  .btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  .section-title{font-size:.63rem;letter-spacing:.27em;color:var(--muted);text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:.55rem;}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  .locations-list{display:flex;flex-direction:column;gap:.5rem;}
+  .location-card{background:var(--card);border:1px solid var(--border);border-right:3px solid var(--accent);padding:.85rem 1rem;display:grid;grid-template-columns:32px 1fr auto;gap:.6rem;align-items:start;animation:slideIn .3s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+
+  .loc-num{font-size:1.1rem;font-weight:900;color:var(--border);text-align:center;padding-top:.1rem;}
+  .device-tag{display:inline-flex;align-items:center;gap:.26rem;font-size:.67rem;font-weight:700;color:#0a0a0f;padding:.08rem .46rem;margin-bottom:.18rem;}
+  .dt-iphone{background:#a8edea;}.dt-ipad{background:#fed6e3;}.dt-samsung{background:#89f7fe;}
+  .dt-huawei{background:#f093fb;}.dt-android{background:#a8ff78;}.dt-windows{background:#4facfe;}
+  .dt-mac{background:#f5f7fa;}.dt-unknown{background:#e8c547;}
+
+  .loc-address-main{font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:.15rem;line-height:1.4;}
+  .loc-address-full{font-size:.74rem;color:var(--accent);margin-bottom:.14rem;line-height:1.5;}
+  .loc-coords{font-size:.7rem;color:var(--muted);margin-bottom:.13rem;font-variant-numeric:tabular-nums;}
+  .loc-datetime{display:inline-flex;align-items:center;gap:.45rem;flex-wrap:wrap;background:rgba(232,197,71,.07);border:1px solid rgba(232,197,71,.2);padding:.2rem .6rem;margin-bottom:.15rem;}
+  .loc-datetime .ldate,.loc-datetime .ltime{font-size:.78rem;color:var(--accent);font-weight:700;}
+  .loc-datetime .lday{font-size:.7rem;color:var(--muted);}
+  .loc-meta{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.08rem;}
+  .acc-badge{font-size:.64rem;padding:.05rem .32rem;border:1px solid;}
+  .acc-bar{height:3px;background:var(--border);margin-top:.45rem;border-radius:2px;overflow:hidden;}
+  .acc-bar-fill{height:100%;border-radius:2px;}
+
+  .loc-actions{display:flex;flex-direction:column;gap:.28rem;padding-top:.08rem;}
+  .btn-sm{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.2rem .48rem;font-family:'Tajawal',sans-serif;font-size:.68rem;cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .btn-sm:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* اللاعب المسجّل بموقع مُحدَّد - تمييز خاص */
+  .location-card.gps-confirmed{border-right-color:#2ed573;}
+  .gps-badge{display:inline-flex;align-items:center;gap:.2rem;font-size:.63rem;background:rgba(46,213,115,.1);border:1px solid rgba(46,213,115,.3);color:#2ed573;padding:.06rem .35rem;border-radius:3px;margin-right:.3rem;}
+
+  .empty{text-align:center;padding:3rem 1rem;color:var(--muted);}
+  .empty-icon{font-size:2.5rem;opacity:.2;margin-bottom:.6rem;}
+
+  .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface);border:1px solid var(--border);border-right:3px solid var(--accent);padding:.7rem 1.2rem;font-size:.82rem;transition:transform .3s;z-index:999;max-width:90vw;text-align:center;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  .refresh-btn{position:fixed;bottom:1.5rem;left:1.5rem;background:var(--card);border:1px solid var(--border);color:var(--muted);width:40px;height:40px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .refresh-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* Responsive table */
+  @media(max-width:640px){
+    .players-table th:nth-child(6),.players-table td:nth-child(6){display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Lock screen -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <h2>صفحة خاصة</h2>
+    <p>أدخل كلمة السر للمتابعة</p>
+    <input class="lock-input" id="passInput" type="password" placeholder="••••" maxlength="10"
+      onkeydown="if(event.key==='Enter')checkPass()">
+    <div class="lock-err" id="lockErr"></div>
+    <button class="lock-btn" onclick="checkPass()">دخول</button>
+  </div>
+</div>
+
+<!-- Main -->
+<header>
+  <h1>🎮 لوحة التحكم</h1>
+</header>
+
+<div class="container">
+  <div class="status-bar" id="statusBar">
+    <span class="dot"></span>
+    <span id="statusText">جاري التحميل...</span>
+  </div>
+
+  <!-- تبويبات رئيسية -->
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab active" id="tabLocBtn" onclick="switchTab('locations')">📍 المواقع <span class="cnt" id="locTabCnt">0</span></button>
+      <button class="tab" id="tabPlayBtn" onclick="switchTab('players')">👤 اللاعبون <span class="cnt" id="playTabCnt">0</span></button>
+    </div>
+  </div>
+
+  <!-- قسم المواقع -->
+  <div id="sectionLocations">
+    <div id="mainSection" style="display:none">
+      <div class="tabs-wrap">
+        <div class="tabs-label">تصفية حسب الجهاز</div>
+        <div class="tabs" id="deviceTabs"></div>
+      </div>
+      <div class="stats">
+        <div class="stat-chip">الكل: <strong id="totalCount">0</strong></div>
+        <div class="stat-chip">آخر موقع: <strong id="lastInfo">—</strong></div>
+        <div class="stat-chip" id="gpsCountChip" style="display:none">مواقع GPS: <strong id="gpsCount">0</strong></div>
+      </div>
+      <div class="controls">
+        <button class="btn" onclick="exportJSON()">⬇ JSON</button>
+        <button class="btn" onclick="exportCSV()">⬇ CSV</button>
+      </div>
+      <div class="section-title">المواقع المسجّلة</div>
+      <div class="locations-list" id="locationsList"></div>
+    </div>
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="empty-icon">🎮</div>
+    </div>
+  </div>
+
+  <!-- قسم اللاعبين -->
+  <div id="sectionPlayers" style="display:none">
+    <div class="stats">
+      <div class="stat-chip">إجمالي اللاعبين: <strong id="playersCount">0</strong></div>
+      <div class="stat-chip">باتجاه GPS: <strong id="gpsPlayersCount">0</strong></div>
+    </div>
+    <div class="section-title">اللاعبون المسجّلون</div>
+    <div id="playersList"><div class="empty"><div class="empty-icon">⏳</div><p>جاري التحميل...</p></div></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<button class="refresh-btn" onclick="loadAll()" title="تحديث">🔄</button>
+
+<script>
+const SUPA_URL = 'https://xmkbqybnvwsyissjbtjq.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhta2JxeWJudndzeWlzc2pidGpxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIwNjQ3OTUsImV4cCI6MjA4NzY0MDc5NX0._t3FGj5GNyBkcZ-IWPnuzXwlesSDx5ZcitVXCwX05Oo';
+const HEADERS  = {'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY};
+
+// ── Hash helper (SHA-256 via Web Crypto API) ──
+async function sha256(message){
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ── Password ──
+async function checkPass(){
+  const val = document.getElementById('passInput').value.trim();
+  if(!val) return;
+
+  const btn = document.querySelector('.lock-btn');
+  btn.textContent = '...';
+  btn.disabled = true;
+  document.getElementById('lockErr').textContent = '';
+
+  try {
+    // حساب hash لما أدخله المستخدم
+    const inputHash = await sha256(val);
+
+    // جلب الـ hash المخزّن من Supabase
+    const r = await fetch(`${SUPA_URL}/rest/v1/admin_config?id=eq.1&select=pass_hash`, {headers: HEADERS});
+    if(!r.ok) throw new Error('فشل الاتصال بالخادم');
+    const data = await r.json();
+
+    if(!data.length || !data[0].pass_hash){
+      throw new Error('لم يتم إعداد كلمة السر في قاعدة البيانات');
+    }
+
+    if(inputHash === data[0].pass_hash){
+      // كلمة السر صحيحة
+      sessionStorage.setItem('unlocked','1');
+      document.getElementById('lockScreen').classList.add('gone');
+      loadAll();
+    } else {
+      document.getElementById('lockErr').textContent = 'كلمة السر غير صحيحة';
+      document.getElementById('passInput').value = '';
+      document.getElementById('passInput').focus();
+    }
+  } catch(e) {
+    document.getElementById('lockErr').textContent = e.message || 'خطأ في التحقق';
+  } finally {
+    btn.textContent = 'دخول';
+    btn.disabled = false;
+  }
+}
+
+if(sessionStorage.getItem('unlocked')==='1'){
+  document.getElementById('lockScreen').classList.add('gone');
+  setTimeout(loadAll,100);
+}
+
+document.getElementById('passInput').addEventListener('keydown',e=>{
+  document.getElementById('lockErr').textContent='';
+});
+
+// ── Tab switching ──
+let currentTab='locations';
+function switchTab(tab){
+  currentTab=tab;
+  document.getElementById('sectionLocations').style.display=tab==='locations'?'block':'none';
+  document.getElementById('sectionPlayers').style.display=tab==='players'?'block':'none';
+  document.getElementById('tabLocBtn').className='tab'+(tab==='locations'?' active':'');
+  document.getElementById('tabPlayBtn').className='tab'+(tab==='players'?' active':'');
+}
+
+// ── Load all data ──
+async function loadAll(){
+  await Promise.all([loadLocations(), loadPlayers()]);
+}
+
+// ── Locations ──
+let allLocations=[], activeFilter='all';
+
+async function loadLocations(){
+  setStatus('📂 جاري التحميل...','');
+  try{
+    const r=await fetch(`${SUPA_URL}/rest/v1/locations?order=created_at.desc`,{headers:HEADERS});
+    if(!r.ok) throw new Error(await r.text());
+    const rows=await r.json();
+    allLocations=rows.map(r=>({
+      id:r.id,
+      fingerprint:r.fingerprint,
+      device:r.device,os:r.os,browser:r.browser,cc:r.color_class,
+      lat:r.lat,lng:r.lng,accuracy:r.accuracy,
+      accColor:r.acc_color,accText:r.acc_text,accPct:r.acc_pct,
+      shortName:r.short_name,fullAddress:r.full_address,road:r.road,
+      neighbourhood:r.neighbourhood,city:r.city,country:r.country,
+      dateAr:r.date_ar,dayAr:r.day_ar,timeAr:r.time_ar,
+      isGPS: r.accuracy != null,  // موقع GPS حقيقي = له دقة محددة
+    }));
+    document.getElementById('locTabCnt').textContent=allLocations.length;
+    const gpsCount=allLocations.filter(l=>l.isGPS).length;
+    document.getElementById('gpsCount').textContent=gpsCount;
+    if(gpsCount>0) document.getElementById('gpsCountChip').style.display='flex';
+    renderAll();
+    setStatus(`✓ ${allLocations.length} موقع محفوظ (${gpsCount} GPS دقيق)`,'success');
+  }catch(e){
+    setStatus('خطأ في التحميل: '+e.message,'error');
+  }
+}
+
+// ── Players ──
+let allPlayers=[];
+
+async function loadPlayers(){
+  try{
+    const r=await fetch(`${SUPA_URL}/rest/v1/players?order=created_at.desc&select=*`,{headers:HEADERS});
+    if(!r.ok) return;
+    allPlayers=await r.json();
+    document.getElementById('playTabCnt').textContent=allPlayers.length;
+    document.getElementById('playersCount').textContent=allPlayers.length;
+    const gpsPlayers=allPlayers.filter(p=>p.lat&&p.lng).length;
+    document.getElementById('gpsPlayersCount').textContent=gpsPlayers;
+
+    const scoresR=await fetch(`${SUPA_URL}/rest/v1/scores?select=*`,{headers:HEADERS});
+    const scores=scoresR.ok?await scoresR.json():[];
+    renderPlayers(allPlayers,scores);
+  }catch(e){console.error(e);}
+}
+
+function renderPlayers(players,scores){
+  const el=document.getElementById('playersList');
+  if(!players.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">👤</div><p>لا يوجد لاعبون مسجّلون بعد</p></div>`;
+    return;
+  }
+
+  const scoreMap={};
+  scores.forEach(s=>{
+    if(!scoreMap[s.player_id]) scoreMap[s.player_id]={};
+    scoreMap[s.player_id][s.game]={best:s.best_score,plays:s.play_count};
+  });
+
+  el.innerHTML=`<div style="overflow-x:auto"><table class="players-table">
+    <thead><tr>
+      <th>#</th>
+      <th>الاسم</th>
+      <th>المدينة</th>
+      <th>🐦 Flappy</th>
+      <th>🐍 ثعبان</th>
+      <th>🧱 Stack</th>
+      <th>🏗️ Jenga</th>
+      <th>📍 الإحداثيات</th>
+    </tr></thead>
+    <tbody>
+    ${players.map((p,i)=>{
+      const sc=scoreMap[p.id]||{};
+      const flappy=sc['flappy'];
+      const snake=sc['snake'];
+      const stack=sc['stack'];
+      const jenga=sc['jenga'];
+      const hasCoords=p.lat&&p.lng;
+      return`<tr>
+        <td style="color:var(--muted);font-size:.75rem">${players.length-i}</td>
+        <td>
+          <div class="player-name">${p.name||'—'}</div>
+          ${hasCoords?'<span class="gps-badge">✓ GPS</span>':''}
+        </td>
+        <td>
+          <div class="player-city">📍 ${p.city||'غير محدد'}</div>
+        </td>
+        <td>${flappy?`<span class="score-badge">${flappy.best}</span><br><span style="font-size:.63rem;color:var(--muted)">${flappy.plays} مرة</span>`:'<span style="color:var(--muted);font-size:.75rem">—</span>'}</td>
+        <td>${snake?`<span class="score-badge green">${snake.best}</span><br><span style="font-size:.63rem;color:var(--muted)">${snake.plays} مرة</span>`:'<span style="color:var(--muted);font-size:.75rem">—</span>'}</td>
+        <td>${stack?`<span class="score-badge purple">${stack.best}</span><br><span style="font-size:.63rem;color:var(--muted)">${stack.plays} مرة</span>`:'<span style="color:var(--muted);font-size:.75rem">—</span>'}</td>
+        <td>${jenga?`<span class="score-badge yellow">${jenga.best}</span><br><span style="font-size:.63rem;color:var(--muted)">${jenga.plays} مرة</span>`:'<span style="color:var(--muted);font-size:.75rem">—</span>'}</td>
+        <td>
+          ${hasCoords
+            ?`<div class="player-coords">${parseFloat(p.lat).toFixed(4)}° N<br>${parseFloat(p.lng).toFixed(4)}° E</div>
+               <button class="map-link" onclick="window.open('https://www.google.com/maps?q=${p.lat},${p.lng}','_blank')">🗺 خريطة</button>`
+            :'<span style="color:var(--muted);font-size:.75rem">—</span>'
+          }
+        </td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table></div>`;
+}
+
+// ── UI ──
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='toast',3000);
+}
+function setStatus(text,type=''){
+  document.getElementById('statusText').textContent=text;
+  document.getElementById('statusBar').className='status-bar '+type;
+}
+
+function renderAll(){renderTabs();renderList();}
+
+function renderTabs(){
+  const tabs=document.getElementById('deviceTabs');
+  const devices=[...new Set(allLocations.map(l=>l.device))];
+  const gi=cc=>cc?.includes('iphone')||cc?.includes('ipad')?'':cc?.includes('mac')||cc?.includes('windows')?'💻':'📱';
+  tabs.innerHTML=
+    `<button class="tab ${activeFilter==='all'?'active':''}" onclick="_sf('all')">📋 الكل <span class="cnt">${allLocations.length}</span></button>`+
+    `<button class="tab ${activeFilter==='gps'?'active':''}" onclick="_sf('gps')">📍 GPS فقط <span class="cnt">${allLocations.filter(l=>l.isGPS).length}</span></button>`+
+    devices.map(d=>{
+      const cnt=allLocations.filter(l=>l.device===d).length;
+      const info=allLocations.find(l=>l.device===d);
+      return`<button class="tab ${activeFilter===d?'active':''}" onclick="_sf(${JSON.stringify(d)})">${gi(info?.cc)} ${info?.os||d} <span class="cnt">${cnt}</span></button>`;
+    }).join('');
+}
+function _sf(f){activeFilter=f;renderAll();}
+
+function renderList(){
+  const list=document.getElementById('locationsList');
+  const empty=document.getElementById('emptyState');
+  const section=document.getElementById('mainSection');
+
+  let filtered;
+  if(activeFilter==='gps') filtered=allLocations.filter(l=>l.isGPS);
+  else if(activeFilter==='all') filtered=allLocations;
+  else filtered=allLocations.filter(l=>l.device===activeFilter);
+
+  document.getElementById('totalCount').textContent=allLocations.length;
+  if(filtered[0]){const fl=filtered[0];document.getElementById('lastInfo').textContent=(fl.shortName||fl.road||fl.city||'—')+' — '+fl.timeAr;}
+
+  if(!allLocations.length){empty.style.display='block';section.style.display='none';return;}
+  empty.style.display='none';section.style.display='block';
+  if(!filtered.length){list.innerHTML=`<div class="empty"><div class="empty-icon">📭</div><p>لا توجد مواقع لهذا التصفية</p></div>`;return;}
+
+  const gi=cc=>cc?.includes('iphone')||cc?.includes('ipad')?'':cc?.includes('mac')||cc?.includes('windows')?'💻':'📱';
+  list.innerHTML=filtered.map((loc,i)=>`
+    <div class="location-card ${loc.isGPS?'gps-confirmed':''}">
+      <div class="loc-num">${String(filtered.length-i).padStart(2,'0')}</div>
+      <div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;margin-bottom:.2rem">
+          <div class="device-tag ${loc.cc||'dt-unknown'}">${gi(loc.cc)} ${loc.os||loc.device}<span style="opacity:.55;font-weight:400;margin-right:3px">— ${loc.browser||''}</span></div>
+          ${loc.isGPS?'<span class="gps-badge">📍 GPS دقيق</span>':'<span style="font-size:.62rem;color:var(--muted)">IP تقريبي</span>'}
+        </div>
+        ${loc.shortName?`<div class="loc-address-main">📍 ${loc.shortName}</div>`:''}
+        ${loc.road&&loc.road!==loc.shortName?`<div class="loc-address-full">🛣 ${loc.road}${loc.neighbourhood?'، '+loc.neighbourhood:''}${loc.city?'، '+loc.city:''}</div>`:''}
+        ${!loc.shortName&&!loc.road&&loc.fullAddress?`<div class="loc-address-full">📍 ${loc.fullAddress.split(',').slice(0,4).join('، ')}</div>`:''}
+        <div class="loc-datetime">
+          <span class="lday">${loc.dayAr||''}</span>
+          <span style="color:var(--muted);font-size:.7rem">|</span>
+          <span class="ldate">📅 ${loc.dateAr||''}</span>
+          <span style="color:var(--muted);font-size:.7rem">|</span>
+          <span class="ltime">🕐 ${loc.timeAr||''}</span>
+        </div>
+        <div class="loc-coords">🌐 ${loc.lat&&loc.lng?`${loc.lat}° N  ${loc.lng}° E`:'إحداثيات غير متوفرة'}</div>
+        <div class="loc-meta">
+          <span class="acc-badge" style="background:${loc.accColor}18;color:${loc.accColor};border-color:${loc.accColor}40">
+            ${loc.accuracy!=null?`± ${loc.accuracy}م — `:''}${loc.accText||''}
+          </span>
+        </div>
+        <div class="acc-bar"><div class="acc-bar-fill" style="width:${loc.accPct||0}%;background:${loc.accColor}"></div></div>
+      </div>
+      <div class="loc-actions">
+        ${loc.lat&&loc.lng
+          ? `<button class="btn-sm" onclick="window.open('https://www.google.com/maps?q=${loc.lat},${loc.lng}','_blank')">🗺 خريطة</button>`
+          : `<button class="btn-sm" onclick="window.open('https://www.google.com/maps/search/${encodeURIComponent(loc.city||loc.fullAddress||'')}','_blank')">🗺 بحث</button>`
+        }
+        <button class="btn-sm" onclick="copyLoc(${loc.id})">⎘ نسخ</button>
+      </div>
+    </div>`).join('');
+}
+
+function copyLoc(id){
+  const l=allLocations.find(x=>x.id===id);if(!l)return;
+  navigator.clipboard.writeText(`${l.shortName||l.road||l.city||'موقع'}\n${l.fullAddress||''}\n${l.lat}, ${l.lng}\n${l.dayAr} ${l.dateAr} — ${l.timeAr}`).then(()=>toast('تم النسخ'));
+}
+
+function exportJSON(){dl(new Blob([JSON.stringify(allLocations,null,2)],{type:'application/json'}),`locations_${Date.now()}.json`);}
+function exportCSV(){
+  const h='نوع,الجهاز,نظام التشغيل,المتصفح,اسم المكان,الشارع,الحي,المدينة,الدولة,خط العرض,خط الطول,الدقة,اليوم,التاريخ,الوقت\n';
+  const r=allLocations.map(l=>[`"${l.isGPS?'GPS':'IP'}"`,`"${l.os||''}"`,`"${l.os||''}"`,`"${l.browser||''}"`,`"${l.shortName||''}"`,`"${l.road||''}"`,`"${l.neighbourhood||''}"`,`"${l.city||''}"`,`"${l.country||''}"`,l.lat,l.lng,l.accuracy!=null?l.accuracy:'',`"${l.dayAr||''}"`,`"${l.dateAr||''}"`,`"${l.timeAr||''}"`].join(',')).join('\n');
+  dl(new Blob(['\uFEFF'+h+r],{type:'text/csv;charset=utf-8'}),`locations_${Date.now()}.csv`);
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+</script>
+</body>
+</html>
