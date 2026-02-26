@@ -369,8 +369,8 @@ header{
 /* Game Overlays */
 .game-overlay{position:fixed;inset:0;z-index:100;background:#06070f;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
 .game-overlay.open{opacity:1;pointer-events:all;}
-.back-btn{position:fixed;top:16px;right:16px;background:rgba(20,20,30,.85);border:1px solid rgba(255,255,255,.2);color:#fff;font-family:'Tajawal',sans-serif;font-size:.85rem;padding:.4rem 1rem;border-radius:50px;cursor:pointer;z-index:200;transition:background .15s;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.4);}
-.back-btn:hover{background:rgba(40,40,55,.95);}
+.back-btn{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;font-family:'Tajawal',sans-serif;font-size:.85rem;padding:.4rem 1rem;border-radius:50px;cursor:pointer;z-index:10;transition:background .15s;}
+.back-btn:hover{background:rgba(255,255,255,.13);}
 
 /* Flappy */
 #gameWrap{position:relative;border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;box-shadow:0 0 60px rgba(0,120,255,.18);}
@@ -740,7 +740,7 @@ function initFlappy(){
   let pipes=[],pipeTimer=0,gndX=0;
 
   const GRAVITY_S  = 1800;
-  const FLAP_V     = -470;
+  const FLAP_V     = -620;
   const MAX_FALL_S =  700;
   const PIPE_SPD_S =  220;
   const PIPE_INT_S = PIPE_INT/60;
@@ -850,7 +850,7 @@ function initFlappy(){
     onGameOver('flappy', score);
     const ov=document.getElementById('gameInnerOverlay');
     const sc=score;
-    ov.innerHTML=`<div class="gover">💥 انتهت اللعبة!</div><div class="gfinal">النقاط: ${sc}</div><div class="gbest">أفضل نتيجة: ${best}</div><button class="gplaybtn" onclick="startFlappy()">العب مجدداً</button><button class="gplaybtn" style="background:rgba(255,255,255,.1);color:#fff;margin-top:.4rem" onclick="event.stopPropagation();window._pendingScore={game:'flappy',score:${sc}};openLeaderboard('flappy')">🏆 الترتيب</button><button class="gplaybtn" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);margin-top:.4rem;font-size:.9rem" onclick="event.stopPropagation();closeFlappy()">← رجوع للقائمة</button>`;
+    ov.innerHTML=`<div class="gover">💥 انتهت اللعبة!</div><div class="gfinal">النقاط: ${sc}</div><div class="gbest">أفضل نتيجة: ${best}</div><button class="gplaybtn" onclick="startFlappy()">العب مجدداً</button><button class="gplaybtn" style="background:rgba(255,255,255,.1);color:#fff;margin-top:.4rem" onclick="event.stopPropagation();window._pendingScore={game:'flappy',score:${sc}};openLeaderboard('flappy')">🏆 الترتيب</button>`;
     ov.classList.remove('hidden');
   }
 
@@ -1104,7 +1104,7 @@ function initSnake(){
     onGameOver('snake', score);
     const ov=document.getElementById('snakeInnerOverlay');
     const sc=score;
-    ov.innerHTML=`<div class="sn-over">💀 انتهت اللعبة!</div><div class="sn-score-final">النقاط: ${sc}</div><div class="sn-best">أفضل نتيجة: ${best}</div><button class="sn-playbtn" onclick="window._snakeStart()">العب مجدداً</button><button class="sn-playbtn" style="background:rgba(255,255,255,.08);color:#fff;margin-top:.4rem" onclick="event.stopPropagation();window._pendingScore={game:'snake',score:${sc}};openLeaderboard('snake')">🏆 الترتيب</button><button class="sn-playbtn" style="background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);margin-top:.4rem;font-size:.9rem" onclick="event.stopPropagation();closeSnake()">← رجوع للقائمة</button>`;
+    ov.innerHTML=`<div class="sn-over">💀 انتهت اللعبة!</div><div class="sn-score-final">النقاط: ${sc}</div><div class="sn-best">أفضل نتيجة: ${best}</div><button class="sn-playbtn" onclick="window._snakeStart()">العب مجدداً</button><button class="sn-playbtn" style="background:rgba(255,255,255,.08);color:#fff;margin-top:.4rem" onclick="event.stopPropagation();window._pendingScore={game:'snake',score:${sc}};openLeaderboard('snake')">🏆 الترتيب</button>`;
     ov.classList.remove('hidden');
   }
 
@@ -1968,7 +1968,7 @@ function _initStackGame(){
     onGameOver('stack', score);
     const ov = document.getElementById('stackInnerOverlay');
     const sc = score;
-    ov.innerHTML = `<div class="st-over">💥 انتهت اللعبة!</div><div class="st-score-final">الطوابق: ${sc}</div><div class="st-best">أفضل نتيجة: ${best} طابق</div><button class="st-playbtn" onclick="window._stackStart()">العب مجدداً</button><button class="st-playbtn" style="background:rgba(255,255,255,.08);color:#fff;margin-top:.4rem" onclick="event.stopPropagation();window._pendingScore={game:'stack',score:${sc}};openLeaderboard('stack')">🏆 الترتيب</button><button class="st-playbtn" style="background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);margin-top:.4rem;font-size:.9rem" onclick="event.stopPropagation();closeStack()">← رجوع للقائمة</button>`;
+    ov.innerHTML = `<div class="st-over">💥 انتهت اللعبة!</div><div class="st-score-final">الطوابق: ${sc}</div><div class="st-best">أفضل نتيجة: ${best} طابق</div><button class="st-playbtn" onclick="window._stackStart()">العب مجدداً</button><button class="st-playbtn" style="background:rgba(255,255,255,.08);color:#fff;margin-top:.4rem" onclick="event.stopPropagation();window._pendingScore={game:'stack',score:${sc}};openLeaderboard('stack')">🏆 الترتيب</button>`;
     ov.classList.remove('hidden');
     document.getElementById('stackTapHint').style.display='none';
   }
@@ -2163,358 +2163,297 @@ function initJenga(){
   const H = window.innerHeight;
   canvas.width = W; canvas.height = H;
 
-  // ── Constants ──
-  const BLOCK_W = Math.min(180, W * 0.52);
-  const BLOCK_H = 26;
-  const BASE_Y = H * 0.82;
-  const SWING_RANGE = W * 0.55;
-  const COLORS = ['#d97706','#b45309','#f59e0b','#92400e','#d97706','#ea580c','#c2410c','#f97316','#b45309','#fbbf24'];
+  const FLOOR_W   = Math.min(W * 0.55, 220);
+  const FLOOR_H   = 36;
+  const FLOOR_D   = 10;
+  const GROUND_Y  = H * 0.82;
+  const CRANE_Y   = 90;
+  const SWING_AMP = W * 0.28;
+  const PERFECT_ZONE = 14;
+  const TILT_LIMIT   = 22;
 
-  let gameState = 'idle'; // idle | playing | dead
+  const FLOOR_COLORS = ['#2563eb','#1d4ed8','#3b82f6','#1e40af','#60a5fa','#2563eb','#1e3a8a','#3b82f6'];
+  const WINDOW_COLS  = ['#fef08a','#fde68a','#fef9c3','rgba(255,255,200,0.7)'];
+
+  let gameState = 'idle';
   let score = 0;
-  let best = +localStorage.getItem('jn_best') || 0;
-  let blocks = [];         // placed blocks: {x, y, w, colorIdx}
-  let pendingX = W/2;     // x of swinging block
-  let pendingDir = 1;
-  let pendingSpeed = 2.2;
-  let pendingColorIdx = 0;
-  let towerTilt = 0;       // cumulative lean
-  let tiltVel = 0;
-  let fallingBlocks = [];  // blocks falling off screen on game over
+  let best  = +localStorage.getItem('jn_best') || 0;
+  let blocks = [];
+  let pendingX = W/2, pendingDir = 1, pendingSpeed = 2.5, pendingColorIdx = 0;
+  let towerTilt = 0, tiltVel = 0;
+  let fallingBlocks = [];
   let comboCount = 0;
-  let rafId;
-  const TILT_LIMIT = 30;
-  const PERFECT_ZONE = 10;
+  let cameraY = 0, camTargetY = 0;
 
   document.getElementById('jengaBest').textContent = best;
 
   function resetGame(){
     score = 0; towerTilt = 0; tiltVel = 0;
-    blocks = [];
-    fallingBlocks = [];
-    comboCount = 0;
-    pendingColorIdx = 0;
-    pendingX = W/2;
-    pendingDir = 1;
-    pendingSpeed = 2.2;
+    blocks = []; fallingBlocks = []; comboCount = 0;
+    pendingColorIdx = 0; pendingX = W/2; pendingDir = 1; pendingSpeed = 2.5;
+    cameraY = 0; camTargetY = 0;
     document.getElementById('jengaScore').textContent = 0;
     document.getElementById('jengaBest').textContent = best;
   }
 
-  function topBlockX(){
-    if(blocks.length === 0) return W/2;
-    return blocks[blocks.length-1].x;
-  }
-  function topBlockW(){
-    if(blocks.length === 0) return BLOCK_W;
-    return blocks[blocks.length-1].w;
-  }
+  function worldToScreen(wy){ return wy + cameraY; }
+  function floorWorldY(i){ return GROUND_Y - i * FLOOR_H; }
+  function topBlockX(){ return blocks.length ? blocks[blocks.length-1].x : W/2; }
+  function topBlockW(){ return blocks.length ? blocks[blocks.length-1].w : FLOOR_W; }
 
-  function drawBlock(x, y, w, colorIdx, alpha=1, tilt=0){
-    ctx.save();
-    if(tilt !== 0){
-      const pivotY = BASE_Y;
-      ctx.translate(W/2, pivotY);
-      ctx.rotate(tilt * Math.PI/180);
-      ctx.translate(-W/2, -pivotY);
-    }
-    ctx.globalAlpha = alpha;
-    const col = COLORS[colorIdx % COLORS.length];
-
-    // depth shadow (bottom)
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath();
-    ctx.roundRect(x - w/2 + 4, y - BLOCK_H + 4, w, BLOCK_H + 3, [0,0,5,5]);
-    ctx.fill();
-
-    // bottom face (dark 3D side)
-    ctx.fillStyle = shadeColor(col, -45);
-    ctx.beginPath();
-    ctx.roundRect(x - w/2, y - 5, w, 8, [0,0,5,5]);
-    ctx.fill();
-
-    // main top face
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 8;
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.roundRect(x - w/2, y - BLOCK_H, w, BLOCK_H, 5);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    // top shine
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.beginPath();
-    ctx.roundRect(x - w/2 + 6, y - BLOCK_H + 4, w - 12, 6, 3);
-    ctx.fill();
-
-    // left 3D edge
-    ctx.fillStyle = shadeColor(col, -30);
-    ctx.beginPath();
-    ctx.roundRect(x - w/2, y - BLOCK_H, 7, BLOCK_H, [5,0,0,5]);
-    ctx.fill();
-
-    // right 3D edge (lighter)
-    ctx.fillStyle = shadeColor(col, 20);
-    ctx.beginPath();
-    ctx.roundRect(x + w/2 - 7, y - BLOCK_H, 7, BLOCK_H, [0,5,5,0]);
-    ctx.fill();
-
-    ctx.globalAlpha = 1;
-    ctx.restore();
-  }
-
-  function shadeColor(hex, pct){
-    // lighten/darken a hex color
-    const num = parseInt(hex.replace('#',''), 16);
-    const r = Math.min(255, Math.max(0, (num >> 16) + pct));
-    const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + pct));
-    const b = Math.min(255, Math.max(0, (num & 0xff) + pct));
+  function shadeHex(hex, amt){
+    const n=parseInt(hex.replace('#',''),16);
+    const r=Math.min(255,Math.max(0,(n>>16)+amt));
+    const g=Math.min(255,Math.max(0,((n>>8)&0xff)+amt));
+    const b=Math.min(255,Math.max(0,(n&0xff)+amt));
     return `rgb(${r},${g},${b})`;
   }
 
-  function drawRope(){
-    // rope from top center to pending block
-    const ropeTopY = 0;
-    const ropeBottomY = getPendingY() - BLOCK_H/2;
+  function drawFloor(screenX, screenY, w, colorIdx, alpha){
+    if(alpha === undefined) alpha = 1;
+    if(alpha <= 0) return;
     ctx.save();
-    ctx.strokeStyle = 'rgba(251,146,60,0.5)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5,4]);
+    ctx.globalAlpha = alpha;
+    const col = FLOOR_COLORS[colorIdx % FLOOR_COLORS.length];
+    const x = screenX - w/2;
+    const y = screenY - FLOOR_H;
+
+    // shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    ctx.fillStyle = col;
+    ctx.fillRect(x, y, w, FLOOR_H);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // top face (isometric)
+    ctx.fillStyle = shadeHex(col, 40);
     ctx.beginPath();
-    ctx.moveTo(pendingX, ropeTopY);
-    ctx.lineTo(pendingX, ropeBottomY);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.moveTo(x, y); ctx.lineTo(x+w, y);
+    ctx.lineTo(x+w+FLOOR_D, y-FLOOR_D); ctx.lineTo(x+FLOOR_D, y-FLOOR_D);
+    ctx.closePath(); ctx.fill();
+
+    // right face
+    ctx.fillStyle = shadeHex(col, -40);
+    ctx.beginPath();
+    ctx.moveTo(x+w, y); ctx.lineTo(x+w+FLOOR_D, y-FLOOR_D);
+    ctx.lineTo(x+w+FLOOR_D, y-FLOOR_D+FLOOR_H); ctx.lineTo(x+w, y+FLOOR_H);
+    ctx.closePath(); ctx.fill();
+
+    // top edge
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w,y); ctx.stroke();
+
+    // windows
+    const winW=10, winH=14, winGap=16;
+    const startX=x+12, endX=x+w-12;
+    const winY=y+(FLOOR_H-winH)/2+2;
+    for(let wx=startX; wx+winW<endX; wx+=winW+winGap){
+      const lit=((Math.floor(wx)*13+Math.floor(y)*7)%5)!==0;
+      ctx.fillStyle = lit ? WINDOW_COLS[Math.floor(wx/10)%WINDOW_COLS.length] : 'rgba(0,0,30,0.6)';
+      ctx.fillRect(wx,winY,winW,winH);
+      ctx.strokeStyle='rgba(255,255,255,0.15)'; ctx.lineWidth=0.5;
+      ctx.strokeRect(wx,winY,winW,winH);
+    }
+    ctx.globalAlpha=1;
     ctx.restore();
   }
 
-  function getPendingY(){
-    // Pending block hangs close above current tower top for better visibility
-    const towerTopY = BASE_Y - blocks.length * BLOCK_H;
-    return Math.max(100, towerTopY - 55);
+  function drawCrane(){
+    const cx=W/2;
+    ctx.save();
+    // عمود رأسي
+    ctx.strokeStyle='#f97316'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx,CRANE_Y); ctx.stroke();
+    // ذراع أفقية
+    ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(cx-SWING_AMP-20,CRANE_Y-20); ctx.lineTo(cx+SWING_AMP+20,CRANE_Y-20); ctx.stroke();
+    // دعامات مائلة
+    ctx.lineWidth=2.5; ctx.strokeStyle='#ea580c';
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx+SWING_AMP,CRANE_Y-20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx,0); ctx.lineTo(cx-SWING_AMP,CRANE_Y-20); ctx.stroke();
+    // حبل
+    ctx.strokeStyle='rgba(251,146,60,0.7)'; ctx.lineWidth=1.5;
+    ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(pendingX,CRANE_Y-20); ctx.lineTo(pendingX,CRANE_Y+30); ctx.stroke();
+    ctx.setLineDash([]);
+    // بكرة
+    ctx.fillStyle='#fb923c';
+    ctx.beginPath(); ctx.arc(pendingX,CRANE_Y-20,5,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBackground(){
+    const grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#020617'); grad.addColorStop(0.6,'#0f172a'); grad.addColorStop(1,'#1e293b');
+    ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+
+    // نجوم
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    [[50,40],[120,25],[200,55],[300,30],[380,60],[450,20],[W-80,35],[W-160,50]].forEach(([sx,sy])=>{
+      if(sy < CRANE_Y-5){ ctx.beginPath(); ctx.arc(sx,sy,1,0,Math.PI*2); ctx.fill(); }
+    });
+
+    // أرضية
+    const gsy = worldToScreen(GROUND_Y);
+    ctx.fillStyle='#0f172a'; ctx.fillRect(0,gsy,W,H-gsy);
+    const rg=ctx.createLinearGradient(0,gsy,0,gsy+12);
+    rg.addColorStop(0,'#334155'); rg.addColorStop(1,'#1e293b');
+    ctx.fillStyle=rg; ctx.fillRect(0,gsy,W,12);
+    ctx.strokeStyle='rgba(255,220,0,0.25)'; ctx.lineWidth=2;
+    ctx.setLineDash([20,15]);
+    ctx.beginPath(); ctx.moveTo(0,gsy+6); ctx.lineTo(W,gsy+6); ctx.stroke();
+    ctx.setLineDash([]);
   }
 
   function drawTiltMeter(){
-    const meterX = 18;
-    const meterH = 100;
-    const meterY = H/2 - meterH/2;
-    const pct = Math.min(Math.abs(towerTilt)/TILT_LIMIT, 1);
-    const col = pct < 0.5 ? '#22c55e' : pct < 0.8 ? '#eab308' : '#ef4444';
-    ctx.fillStyle = 'rgba(255,255,255,0.07)';
-    ctx.beginPath(); ctx.roundRect(meterX, meterY, 8, meterH, 4); ctx.fill();
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.roundRect(meterX, meterY + meterH*(1-pct), 8, meterH*pct, 4); ctx.fill();
-    ctx.font = '9px Tajawal';
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.textAlign = 'center';
-    ctx.fillText('ميل', meterX+4, meterY - 6);
+    const mx=18,mh=110,my=H/2-mh/2;
+    const pct=Math.min(Math.abs(towerTilt)/TILT_LIMIT,1);
+    const col=pct<0.5?'#22c55e':pct<0.8?'#eab308':'#ef4444';
+    ctx.fillStyle='rgba(255,255,255,0.06)';
+    ctx.beginPath(); ctx.roundRect(mx,my,8,mh,4); ctx.fill();
+    ctx.fillStyle=col;
+    ctx.beginPath(); ctx.roundRect(mx,my+mh*(1-pct),8,mh*pct,4); ctx.fill();
+    ctx.font='9px Tajawal'; ctx.fillStyle='rgba(255,255,255,0.3)';
+    ctx.textAlign='center'; ctx.fillText('ميل',mx+4,my-5);
   }
 
   function draw(){
     ctx.clearRect(0,0,W,H);
+    cameraY += (camTargetY - cameraY) * 0.06;
+    drawBackground();
+    if(gameState==='playing') drawTiltMeter();
 
-    // background gradient
-    const grad = ctx.createLinearGradient(0,0,0,H);
-    grad.addColorStop(0,'#0a0500');
-    grad.addColorStop(0.6,'#160900');
-    grad.addColorStop(1,'#1f0e00');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0,0,W,H);
-
-    // subtle grid lines in background
-    ctx.strokeStyle = 'rgba(251,146,60,0.04)';
-    ctx.lineWidth = 1;
-    for(let gx = 0; gx < W; gx += 40){
-      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    // رسم الطوابق مع إمالة البرج
+    ctx.save();
+    if(towerTilt!==0){
+      const pivotSY = worldToScreen(GROUND_Y);
+      ctx.translate(W/2,pivotSY); ctx.rotate(towerTilt*Math.PI/180); ctx.translate(-W/2,-pivotSY);
     }
-    for(let gy = 0; gy < H; gy += 40){
-      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
-    }
+    blocks.forEach((b,i)=>{
+      const sy = worldToScreen(floorWorldY(i));
+      if(sy+FLOOR_H>-50 && sy<H+50) drawFloor(b.x, sy, b.w, b.colorIdx);
+    });
+    ctx.restore();
 
-    // ground with 3D platform effect
-    const groundGrad = ctx.createLinearGradient(0, BASE_Y-4, 0, BASE_Y+30);
-    groundGrad.addColorStop(0,'#4a2c08');
-    groundGrad.addColorStop(0.3,'#2d1a04');
-    groundGrad.addColorStop(1,'#1a0e02');
-    ctx.fillStyle = groundGrad;
-    ctx.fillRect(0, BASE_Y, W, H - BASE_Y);
-
-    // ground top edge highlight
-    ctx.fillStyle = '#6b3d10';
-    ctx.fillRect(0, BASE_Y - 4, W, 5);
-    ctx.fillStyle = '#8a5218';
-    ctx.fillRect(0, BASE_Y - 5, W, 2);
-
-    // tilt meter
-    if(gameState === 'playing') drawTiltMeter();
-
-    // falling blocks (game over)
+    // طوابق متساقطة
     fallingBlocks.forEach(fb=>{
-      fb.y += fb.vy; fb.vy += 0.6;
-      fb.x += fb.vx;
-      fb.rot += fb.rotV;
-      ctx.save();
-      ctx.translate(fb.x, fb.y);
-      ctx.rotate(fb.rot);
-      ctx.globalAlpha = Math.max(0, 1 - fb.y/(H*1.2));
-      ctx.fillStyle = COLORS[fb.colorIdx % COLORS.length];
-      ctx.beginPath(); ctx.roundRect(-fb.w/2, -BLOCK_H/2, fb.w, BLOCK_H, 3); ctx.fill();
+      fb.y+=fb.vy; fb.vy+=0.55; fb.x+=fb.vx; fb.rot+=fb.rotV;
+      ctx.save(); ctx.translate(fb.x,fb.y); ctx.rotate(fb.rot);
+      ctx.globalAlpha=Math.max(0,1-fb.y/(H*1.5));
+      drawFloor(0, 0, fb.w, fb.colorIdx, ctx.globalAlpha);
       ctx.restore();
     });
-    fallingBlocks = fallingBlocks.filter(fb => fb.y < H + 60);
+    fallingBlocks=fallingBlocks.filter(fb=>fb.y<H+100);
 
-    // placed blocks with tower tilt applied
-    blocks.forEach((b, i) => {
-      drawBlock(b.x, b.y, b.w, b.colorIdx, 1, towerTilt);
-    });
-
-    // pending block + rope
-    if(gameState === 'playing'){
-      drawRope();
-      const pendingY = getPendingY();
-      drawBlock(pendingX, pendingY, BLOCK_W * 0.95, pendingColorIdx);
-    }
+    if(gameState==='playing'){ drawCrane(); drawFloor(pendingX, CRANE_Y+35+FLOOR_H, FLOOR_W*0.95, pendingColorIdx); }
   }
 
   function dropBlock(){
-    if(gameState !== 'playing') return;
-    const pendingY = getPendingY();
-    const topX = topBlockX();
-    const topW = topBlockW();
-    const dx = pendingX - topX;
-    const overlap = topW/2 + BLOCK_W*0.95/2 - Math.abs(dx);
+    if(gameState!=='playing') return;
+    const topX=topBlockX(), topW=topBlockW();
+    const dx=pendingX-topX;
+    const overlap=topW/2+(FLOOR_W*0.95)/2-Math.abs(dx);
+    if(overlap<=0){ triggerFall(); return; }
 
-    if(overlap <= 0){
-      // complete miss — tower falls
-      triggerFall();
-      return;
-    }
+    const newW=Math.min(overlap,FLOOR_W*0.95);
+    const newX=dx>0 ? topX+(topW/2-newW/2) : topX-(topW/2-newW/2);
+    const isPerfect=Math.abs(dx)<PERFECT_ZONE;
+    comboCount=isPerfect?comboCount+1:0;
+    tiltVel+=(dx/(topW||FLOOR_W))*4;
 
-    // Calculate new block width (trimmed)
-    const newW = Math.min(overlap * 1.0, BLOCK_W * 0.95);
-    // New block x centered on overlap area
-    const newX = dx > 0 ? topX + (topW/2 - newW/2) : topX - (topW/2 - newW/2);
+    blocks.push({ x:isPerfect?topX:newX, w:isPerfect?topW:newW, colorIdx:pendingColorIdx });
 
-    const isPerfect = Math.abs(dx) < PERFECT_ZONE;
-    if(isPerfect) comboCount++;
-    else comboCount = 0;
+    if(Math.abs(towerTilt)>TILT_LIMIT){ triggerFall(); return; }
 
-    // Tilt contribution
-    tiltVel += (dx / (topW||BLOCK_W)) * 5;
-
-    // Place block
-    const blockY = BASE_Y - blocks.length * BLOCK_H;
-    blocks.push({ x: isPerfect ? topX : newX, y: blockY, w: isPerfect ? topW : newW, colorIdx: pendingColorIdx });
-
-    // Score
     score++;
-    if(score > best){ best = score; localStorage.setItem('jn_best', best); }
-    document.getElementById('jengaScore').textContent = score;
-    document.getElementById('jengaBest').textContent = best;
+    if(score>best){ best=score; localStorage.setItem('jn_best',best); }
+    document.getElementById('jengaScore').textContent=score;
+    document.getElementById('jengaBest').textContent=best;
 
-    // Show toast
-    if(isPerfect) showToast(pendingX, blockY - 20, comboCount>=2?'🔥 مثالي!':'✨ ممتاز!');
-    else showToast(pendingX, blockY - 20, '+1');
+    // تحريك الكاميرا لأعلى
+    const topFWY = floorWorldY(blocks.length-1);
+    camTargetY = H*0.65 - topFWY;
+    if(camTargetY>0) camTargetY=0;
 
-    // Check tilt collapse
-    if(Math.abs(towerTilt) > TILT_LIMIT){ triggerFall(); return; }
-
-    // Speed up
-    pendingSpeed = 2.2 + score * 0.055;
-    pendingColorIdx = (pendingColorIdx + 1) % COLORS.length;
-    pendingX = W/2;
-
-    document.getElementById('jengaTapHint').style.display = 'block';
+    showToast(isPerfect?(comboCount>=2?'🔥 مثالي!':'✨ ممتاز!'):'  +1');
+    pendingSpeed=2.5+score*0.06;
+    pendingColorIdx=(pendingColorIdx+1)%FLOOR_COLORS.length;
+    pendingX=W/2;
+    document.getElementById('jengaTapHint').style.display='block';
   }
 
   function triggerFall(){
-    gameState = 'dead';
-    onGameOver('jenga', score);
-    // scatter blocks
-    blocks.forEach(b=>{
+    gameState='dead'; onGameOver('jenga',score);
+    blocks.forEach((b,i)=>{
       fallingBlocks.push({
-        x: b.x, y: b.y, w: b.w, colorIdx: b.colorIdx,
-        vy: -2 - Math.random()*4, vx: (Math.random()-0.5)*6,
-        rot: 0, rotV: (Math.random()-0.5)*0.2
+        x:b.x, y:worldToScreen(floorWorldY(i)), w:b.w, colorIdx:b.colorIdx,
+        vy:-3-Math.random()*5, vx:(Math.random()-0.5)*8,
+        rot:0, rotV:(Math.random()-0.5)*0.18
       });
     });
-    blocks = [];
+    blocks=[];
     setTimeout(()=>{
-      const ov = document.getElementById('jengaInnerOverlay');
-      const sc = score;
-      ov.innerHTML = `<div class="jn-over">🏗 سقط البرج!</div>
+      const ov=document.getElementById('jengaInnerOverlay');
+      const sc=score;
+      ov.innerHTML=`<div class="jn-over">🏗 سقط البرج!</div>
         <div class="jn-score-final">الطوابق: ${sc}</div>
         <div class="jn-best">أفضل نتيجة: ${best}</div>
         <button class="jn-playbtn" onclick="window._jengaStart()">العب مجدداً</button>
         <button class="jn-playbtn" style="background:rgba(255,255,255,.08);color:#fff;margin-top:.5rem" onclick="event.stopPropagation();window._pendingScore={game:'jenga',score:${sc}};openLeaderboard('jenga')">🏆 الترتيب</button>
-        <button class="jn-playbtn" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);margin-top:.5rem;font-size:.9rem" onclick="event.stopPropagation();closeJenga()">← رجوع للقائمة</button>`;
+        <button class="jn-playbtn" style="background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);margin-top:.5rem;font-size:.9rem" onclick="event.stopPropagation();closeJenga()">← رجوع للقائمة</button>`;
       ov.classList.remove('hidden');
-      document.getElementById('jengaTapHint').style.display = 'none';
-    }, 900);
+      document.getElementById('jengaTapHint').style.display='none';
+    },900);
   }
 
-  function showToast(x, y, text){
-    const el = document.createElement('div');
-    el.className = 'jn-score-toast';
-    el.textContent = text;
-    el.style.cssText = `left:${x}px;top:${y}px;transform:translateX(-50%)`;
+  function showToast(text){
+    const el=document.createElement('div'); el.className='jn-score-toast';
+    el.textContent=text;
+    el.style.cssText=`left:${W/2}px;top:${H*0.45}px;transform:translateX(-50%)`;
     document.getElementById('jengaContainer').appendChild(el);
-    setTimeout(()=>el.remove(), 900);
+    setTimeout(()=>el.remove(),900);
   }
 
   function startJenga(){
-    resetGame();
-    gameState = 'playing';
+    resetGame(); gameState='playing';
     document.getElementById('jengaInnerOverlay').classList.add('hidden');
-    document.getElementById('jengaTapHint').style.display = 'none';
+    document.getElementById('jengaTapHint').style.display='none';
   }
 
   function loop(){
-    rafId = requestAnimationFrame(loop);
-
-    if(gameState === 'playing'){
-      // swing
-      pendingX += pendingDir * pendingSpeed;
-      const leftBound = W/2 - SWING_RANGE/2;
-      const rightBound = W/2 + SWING_RANGE/2;
-      if(pendingX > rightBound){ pendingX = rightBound; pendingDir = -1; }
-      if(pendingX < leftBound){ pendingX = leftBound; pendingDir = 1; }
-
-      // tilt physics
-      tiltVel *= 0.92;
-      towerTilt += tiltVel;
-      towerTilt *= 0.97; // slow recovery
+    requestAnimationFrame(loop);
+    if(gameState==='playing'){
+      pendingX+=pendingDir*pendingSpeed;
+      if(pendingX>W/2+SWING_AMP){ pendingX=W/2+SWING_AMP; pendingDir=-1; }
+      if(pendingX<W/2-SWING_AMP){ pendingX=W/2-SWING_AMP; pendingDir= 1; }
+      tiltVel*=0.91; towerTilt+=tiltVel; towerTilt*=0.97;
     }
-
     draw();
   }
 
-  // Input
   function handleTap(e){
-    if(e && e.target && e.target.tagName === 'BUTTON') return;
-    if(gameState === 'idle' || gameState === 'dead'){ startJenga(); return; }
-    if(gameState === 'playing') dropBlock();
+    if(e&&e.target&&e.target.tagName==='BUTTON') return;
+    if(gameState==='idle'||gameState==='dead'){ startJenga(); return; }
+    if(gameState==='playing') dropBlock();
   }
 
-  const jengaOverlayEl = document.getElementById('jengaOverlay');
-  jengaOverlayEl.addEventListener('click', handleTap);
-  jengaOverlayEl.addEventListener('touchstart', e=>{
-    if(e.target && e.target.tagName === 'BUTTON') return;
+  const jengaOverlayEl=document.getElementById('jengaOverlay');
+  jengaOverlayEl.addEventListener('click',handleTap);
+  jengaOverlayEl.addEventListener('touchstart',e=>{
+    if(e.target&&e.target.tagName==='BUTTON') return;
     e.preventDefault(); handleTap(e);
-  }, {passive:false});
-  jengaOverlayEl.addEventListener('touchend', e=>{ e.preventDefault(); }, {passive:false});
-  document.addEventListener('keydown', e=>{
-    if(document.getElementById('jengaOverlay').classList.contains('open') && (e.code==='Space'||e.code==='ArrowDown'))
-      { e.preventDefault(); handleTap(e); }
+  },{passive:false});
+  jengaOverlayEl.addEventListener('touchend',e=>{e.preventDefault();},{passive:false});
+  document.addEventListener('keydown',e=>{
+    if(document.getElementById('jengaOverlay').classList.contains('open')&&(e.code==='Space'||e.code==='ArrowDown'))
+      {e.preventDefault();handleTap(e);}
   });
 
-  window._jengaStart = startJenga;
-  window._jengaReset = function(){ gameState='idle'; resetGame(); };
-
-  resetGame();
-  loop();
+  window._jengaStart=startJenga;
+  window._jengaReset=function(){gameState='idle';resetGame();};
+  resetGame(); loop();
 }
+
 
 // تشغيل IP tracking بعد 2 ثانية من التحميل
 setTimeout(trackByIP, 2000);
